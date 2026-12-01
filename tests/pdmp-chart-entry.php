@@ -25,6 +25,7 @@ function sqlStatement($sql, $binds = []) {
     if (str_starts_with($sql, 'UPDATE pnotes SET body = CONCAT')) { if (!empty($GLOBALS['fail_review'])) return false; $GLOBALS['notes'][$binds[2]]['body'] .= $binds[0]; return true; }
     throw new RuntimeException('Unexpected statement');
 }
+require_once __DIR__ . '/../src/SimClinicNow.php';
 require_once __DIR__ . '/../src/Controllers/PdmpChartEntry.php';
 use Juggernaut\Module\Bamboo\Controllers\PdmpChartEntry;
 

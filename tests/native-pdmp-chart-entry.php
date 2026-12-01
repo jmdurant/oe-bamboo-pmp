@@ -3,6 +3,7 @@
 if (PHP_SAPI !== 'cli' || getenv('PDMP_CHART_NATIVE') !== '1') exit(2);
 $_GET['site'] = 'default'; $ignoreAuth = true;
 require '/var/www/localhost/htdocs/openemr/interface/globals.php';
+require_once dirname(getenv('PDMP_CHART_SOURCE') ?: dirname(__DIR__) . '/src/Controllers/PdmpChartEntry.php', 2) . '/src/SimClinicNow.php';
 require_once getenv('PDMP_CHART_SOURCE') ?: dirname(__DIR__) . '/src/Controllers/PdmpChartEntry.php';
 use Juggernaut\Module\Bamboo\Controllers\PdmpChartEntry;
 $actor = sqlQuery("SELECT id FROM users WHERE username='jamessmith' AND active=1");

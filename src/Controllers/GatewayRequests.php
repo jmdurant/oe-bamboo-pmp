@@ -35,6 +35,7 @@ class GatewayRequests
 
 // Define variables
         $nonce = bin2hex(random_bytes(16)); // Generate a random nonce
+        // simclinic-clock: real (gateway auth nonce/timestamp hash to outside service)
         $timestamp = time(); // Current Unix timestamp
 
 // Create the combined string and hash it

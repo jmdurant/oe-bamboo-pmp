@@ -67,9 +67,11 @@ final class ReportAccess
         ReportDestination::validate($url);
         if (!in_array($kind, ['request', 'display'], true)) throw new \InvalidArgumentException();
         $refs = self::get('bamboo_report_refs', []);
+        // simclinic-clock: real (report reference TTL, bearer credential)
         $refs = is_array($refs) ? array_filter($refs, static fn($r) => is_array($r) && ($r['expires'] ?? 0) > time()) : [];
         $refs = array_slice($refs, -19, null, true);
         $ref = bin2hex(random_bytes(24));
+        // simclinic-clock: real (report reference TTL, bearer credential)
         $refs[$ref] = $context + ['url' => $url, 'kind' => $kind, 'expires' => time() + 900];
         self::set('bamboo_report_refs', $refs);
         return $ref;
@@ -82,6 +84,7 @@ final class ReportAccess
             ? ($refs[$ref] ?? null) : null;
         if (!is_array($entry) || ($entry['actor'] ?? null) !== $context['actor']
             || ($entry['pid'] ?? null) !== $context['pid'] || ($entry['kind'] ?? null) !== $kind
+            // simclinic-clock: real (report reference TTL, bearer credential)
             || ($entry['expires'] ?? 0) <= time()) {
             throw new \RuntimeException('Report expired or unavailable; reload patient history', 403);
         }

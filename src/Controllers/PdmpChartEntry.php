@@ -45,7 +45,7 @@ final class PdmpChartEntry
         $actor = sqlQuery('SELECT username, fname, lname FROM users WHERE id = ? AND active = 1', [$context['actor']]);
         if (!is_array($actor) || empty($actor['username'])) throw new \RuntimeException('Checking user unavailable');
         self::ensureNoteType();
-        $now = date('Y-m-d H:i');
+        $now = \Juggernaut\Module\Bamboo\SimClinicNow::format('Y-m-d H:i');
         $name = trim(($actor['fname'] ?? '') . ' ' . ($actor['lname'] ?? '')) ?: $actor['username'];
         $expiration = is_scalar($report['Report']['ReportExpiration'] ?? null) ? (string)$report['Report']['ReportExpiration'] : '';
         // Audit reference only: never persist the session's bearer report URL.
@@ -68,7 +68,7 @@ final class PdmpChartEntry
             [$noteId, $context['pid'], self::NOTE_TYPE]);
         if (!is_array($actor) || !is_array($note)) throw new \RuntimeException('PDMP entry not found', 404);
         $updated = sqlStatement('UPDATE pnotes SET body = CONCAT(body, ?), update_by = ?, update_date = NOW() WHERE id = ?',
-            ["\n" . date('Y-m-d H:i') . " ({$actor['username']}) Reviewed, no concerns.", $context['actor'], $noteId]);
+            ["\n" . \Juggernaut\Module\Bamboo\SimClinicNow::format('Y-m-d H:i') . " ({$actor['username']}) Reviewed, no concerns.", $context['actor'], $noteId]);
         if ($updated === false) throw new \RuntimeException('PDMP review not recorded');
     }
 
