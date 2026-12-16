@@ -1,0 +1,6 @@
+# Fast offline gates for the pre-push hook (see pre-push). Install with git config core.hooksPath .github/hooks
+# Owner decision 2026-11-27 (no paid CI): the push gate holds only fast checks; suites are nightly: lines.
+skip-ci-paths: .github/ src/
+# Clock reads (practice-stack docs/program/packages/CLOCK-AUTHORITY.md): clinic time through the clock helper, wall reads marked.
+gate: python3 .github/clock/clock-check.py
+nightly: python3 -B .github/hooks/test_pre_push.py
