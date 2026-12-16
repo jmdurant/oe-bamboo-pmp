@@ -37,7 +37,9 @@ final class SimClinicNow
     public static function clinicZone(): \DateTimeZone
     {
         $configured = trim((string) ($GLOBALS['gbl_time_zone'] ?? ''));
-        if ($configured === '' && class_exists(\OpenEMR\Core\OEGlobalsBag::class)) {
+        // No autoload: OpenEMR's bootstrap has already loaded the bag wherever it is in use, and a module fixture
+        // without OpenEMR must not be made to resolve a core class.
+        if ($configured === '' && class_exists(\OpenEMR\Core\OEGlobalsBag::class, false)) {
             try {
                 $configured = trim((string) \OpenEMR\Core\OEGlobalsBag::getInstance()->get('gbl_time_zone', ''));
             } catch (\Throwable $e) {
