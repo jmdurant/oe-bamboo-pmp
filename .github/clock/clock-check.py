@@ -43,7 +43,8 @@ HELPERS = {"SimClinicNow.php", "SimClinicClock.php", "RealClock.php", "simclinic
 EXTENSIONS = {".php", ".inc", ".sql", ".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}
 
 # SQL clock functions. NOW() must be upper case: lower-case now() in PHP is Laravel's helper (its own kind below).
-SQL = re.compile(r"(?<![\w$:>.])(?:NOW|(?i:CURDATE|CURRENT_DATE|CURTIME|CURRENT_TIME|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|SYSDATE"
+# Use (?<!->) instead of excluding '>' in the character class so comparison operators like expiry>NOW() are caught.
+SQL = re.compile(r"(?<!->)(?<![\w$:.])(?:NOW|(?i:CURDATE|CURRENT_DATE|CURTIME|CURRENT_TIME|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|SYSDATE"
                  r"|UNIX_TIMESTAMP|LOCALTIMESTAMP|LOCALTIME|CURRENT_TIMESTAMP))\s*\(\s*\d?\s*\)"
                  r"|(?<![\w$])(?i:CURRENT_TIMESTAMP)\b(?!\s*\()")
 LANG = {
