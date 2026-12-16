@@ -21,7 +21,7 @@ namespace Juggernaut\Module\Bamboo;
  *   - formatClinicIso() formats a stored clinic-local DATETIME as DST-accurate ISO-8601 (`DATE_ATOM`) in clinicZone().
  *
  * WALL time (retries, backoff, leases, token/grant lifetimes, TTLs, rate windows, audit recorded_at, outside-service
- * times) is real()/realUtcSql(): the real clock in every mode. Module SQL never reads the database clock (NOW(),
+ * times) is real()/realSql()/realUtcSql(): the real clock in every mode. Module SQL never reads the database clock (NOW(),
  * CURDATE(), UTC_TIMESTAMP()): bind clinicSql() or realUtcSql() as a parameter instead, so a database session clock
  * set for OpenEMR core cannot move a module's timers.
  *
@@ -148,6 +148,19 @@ final class SimClinicNow
     public static function real(?\DateTimeZone $zone = null): \DateTimeImmutable
     {
         return new \DateTimeImmutable('now', $zone ?? new \DateTimeZone('UTC')); // simclinic-clock: real (the wall clock)
+    }
+
+    /** Clinic-local SQL DATETIME on the wall clock, moved by $modifier when given: bind it where SQL had NOW() for a wall timer. */
+    public static function realSql(?string $modifier = null): string
+    {
+        $at = self::real(self::clinicZone());
+        if ($modifier !== null) {
+            $at = $at->modify($modifier);
+            if ($at === false) {
+                throw new \InvalidArgumentException('Invalid relative time');
+            }
+        }
+        return $at->format('Y-m-d H:i:s');
     }
 
     /** UTC SQL DATETIME on the wall clock, moved by $modifier when given: bind it where SQL had UTC_TIMESTAMP(). */

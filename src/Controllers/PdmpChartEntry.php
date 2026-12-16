@@ -9,6 +9,8 @@
 
 namespace Juggernaut\Module\Bamboo\Controllers;
 
+require_once __DIR__ . '/../SimClinicNow.php';
+
 final class PdmpChartEntry
 {
     public const NOTE_TYPE = 'PDMP';
@@ -53,9 +55,9 @@ final class PdmpChartEntry
         $reference = hash('sha256', json_encode($report['Report'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
         $id = sqlInsert(
             'INSERT INTO pnotes (date, body, pid, user, groupname, authorized, activity, title, assigned_to,
-                message_status, update_by, update_date) VALUES (NOW(), ?, ?, ?, ?, 1, 1, ?, \'\', \'Done\', ?, NOW())',
-            ["$now ({$actor['username']}) " . self::body($name, $now, self::scores($report), $expiration) . "\nReport snapshot reference (SHA-256): $reference.",
-                $context['pid'], $actor['username'], 'Default', self::NOTE_TYPE, $context['actor']]
+                message_status, update_by, update_date) VALUES (?, ?, ?, ?, ?, 1, 1, ?, \'\', \'Done\', ?, ?)',
+            [\Juggernaut\Module\Bamboo\SimClinicNow::clinicSql(), "$now ({$actor['username']}) " . self::body($name, $now, self::scores($report), $expiration) . "\nReport snapshot reference (SHA-256): $reference.",
+                $context['pid'], $actor['username'], 'Default', self::NOTE_TYPE, $context['actor'], \Juggernaut\Module\Bamboo\SimClinicNow::clinicSql()]
         );
         if (!$id) throw new \RuntimeException('PDMP chart entry not recorded');
         return (int)$id;
@@ -67,8 +69,8 @@ final class PdmpChartEntry
         $note = sqlQuery('SELECT id FROM pnotes WHERE id = ? AND pid = ? AND title = ? AND deleted = 0',
             [$noteId, $context['pid'], self::NOTE_TYPE]);
         if (!is_array($actor) || !is_array($note)) throw new \RuntimeException('PDMP entry not found', 404);
-        $updated = sqlStatement('UPDATE pnotes SET body = CONCAT(body, ?), update_by = ?, update_date = NOW() WHERE id = ?',
-            ["\n" . \Juggernaut\Module\Bamboo\SimClinicNow::format('Y-m-d H:i') . " ({$actor['username']}) Reviewed, no concerns.", $context['actor'], $noteId]);
+        $updated = sqlStatement('UPDATE pnotes SET body = CONCAT(body, ?), update_by = ?, update_date = ? WHERE id = ?',
+            ["\n" . \Juggernaut\Module\Bamboo\SimClinicNow::format('Y-m-d H:i') . " ({$actor['username']}) Reviewed, no concerns.", $context['actor'], \Juggernaut\Module\Bamboo\SimClinicNow::clinicSql(), $noteId]);
         if ($updated === false) throw new \RuntimeException('PDMP review not recorded');
     }
 

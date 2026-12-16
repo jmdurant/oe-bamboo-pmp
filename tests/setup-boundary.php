@@ -125,7 +125,9 @@ foreach ([false, true] as $wrapped) foreach (['setup.php', 'moduleConfig.php'] a
         check($result['status'] === $status, "$tag status");
         check(count($result['inserts']) === $writes && $result['encryptions'] === $writes, "$tag side effects");
         check($result['write_enabled'], "$tag write enabled at bootstrap");
-        if ($writes) check($result['inserts'][0] === [null, 'synthetic', 'encrypted-secret'], "$tag encryption contract");
+        // The saved date follows as a bound wall-clock value (CLOCK-AUTHORITY), never the database clock.
+        if ($writes) check(array_slice($result['inserts'][0], 0, 3) === [null, 'synthetic', 'encrypted-secret']
+            && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', (string) ($result['inserts'][0][3] ?? '')) === 1, "$tag encryption contract");
         if ($label === 'first setup GET without patient') {
             check(str_contains($result['body'], 'name="csrf_token_form"') && str_contains($result['body'], 'synthetic-csrf'), "$tag form token");
         }

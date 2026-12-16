@@ -17,12 +17,14 @@ function sqlQuery($sql, $binds = []) {
 }
 function sqlInsert($sql, $binds) {
     $id = count($GLOBALS['notes']) + 1;
-    $GLOBALS['notes'][$id] = ['body' => $binds[0], 'pid' => $binds[1], 'user' => $binds[2], 'title' => $binds[4], 'done' => str_contains($sql, "'Done'")];
+    // The note's date and update date are bound clinic times (CLOCK-AUTHORITY): first and last.
+    $GLOBALS['notes'][$id] = ['body' => $binds[1], 'pid' => $binds[2], 'user' => $binds[3], 'title' => $binds[5], 'done' => str_contains($sql, "'Done'"),
+        'dated' => !str_contains($sql, 'NOW()') && $binds[0] === end($binds)];
     return $id;
 }
 function sqlStatement($sql, $binds = []) {
     if (str_contains($sql, 'list_options')) { $GLOBALS['options']++; return true; }
-    if (str_starts_with($sql, 'UPDATE pnotes SET body = CONCAT')) { if (!empty($GLOBALS['fail_review'])) return false; $GLOBALS['notes'][$binds[2]]['body'] .= $binds[0]; return true; }
+    if (str_starts_with($sql, 'UPDATE pnotes SET body = CONCAT')) { if (!empty($GLOBALS['fail_review'])) return false; $GLOBALS['notes'][$binds[3]]['body'] .= $binds[0]; return true; }
     throw new RuntimeException('Unexpected statement');
 }
 require_once __DIR__ . '/../src/SimClinicNow.php';
