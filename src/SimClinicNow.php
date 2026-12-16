@@ -30,6 +30,8 @@ namespace Juggernaut\Module\Bamboo;
  */
 final class SimClinicNow
 {
+    private static ?\DateTimeImmutable $pinnedReal = null;
+
     public const AS_OF = '/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:?\d{2})$/D';
 
     public static function clinicZone(): \DateTimeZone
@@ -147,7 +149,17 @@ final class SimClinicNow
     /** WALL time: the real clock in every mode, also when SimClinic mode is on. */
     public static function real(?\DateTimeZone $zone = null): \DateTimeImmutable
     {
-        return new \DateTimeImmutable('now', $zone ?? new \DateTimeZone('UTC')); // simclinic-clock: real (the wall clock)
+        $zone ??= new \DateTimeZone('UTC');
+        if (self::$pinnedReal !== null) {
+            return self::$pinnedReal->setTimezone($zone);
+        }
+        return new \DateTimeImmutable('now', $zone); // simclinic-clock: real (the wall clock)
+    }
+
+    /** Test seam only: fix the wall clock at an instant, or release it with null (as telesalud RealClock::pin). */
+    public static function pinReal(?\DateTimeImmutable $at): void
+    {
+        self::$pinnedReal = $at;
     }
 
     /** Clinic-local SQL DATETIME on the wall clock, moved by $modifier when given: bind it where SQL had NOW() for a wall timer. */
