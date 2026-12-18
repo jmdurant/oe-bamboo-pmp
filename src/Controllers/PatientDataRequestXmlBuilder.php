@@ -11,7 +11,7 @@
 namespace Juggernaut\Module\Bamboo\Controllers;
 
 use DOMDocument;
-use Juggernaut\Module\Bamboo\DataRequestXmlBuilders;
+use Juggernaut\Module\Bamboo\Interfaces\DataRequestXmlBuilders;
 
 class PatientDataRequestXmlBuilder implements DataRequestXmlBuilders
 {
