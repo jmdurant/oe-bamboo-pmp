@@ -3,4 +3,6 @@
 skip-ci-paths: .github/ src/
 # Clock reads (practice-stack docs/program/packages/CLOCK-AUTHORITY.md): clinic time through the clock helper, wall reads marked.
 gate: python3 .github/clock/clock-check.py
+# A variable a function reads but never assigns is null and PHP only warns (pnotes-fhir b9d8c3c lost every assessment receipt to one).
+gate: php .github/php/undefined-variables.php
 nightly: python3 -B .github/hooks/test_pre_push.py
