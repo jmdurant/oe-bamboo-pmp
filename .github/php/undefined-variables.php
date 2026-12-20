@@ -35,6 +35,12 @@ function uv_tokens(string $code): array
 
 function uv_is(array $t, $kind): bool { return $t[0] === $kind; }
 
+/** & before a variable: PHP 8.1+ tokenizes it as T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG. */
+function uv_amp(array $t): bool
+{
+    return $t[0] === '&' || (defined('T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG') && $t[0] === T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG);
+}
+
 /** Index of the token closing the bracket opened at $i. */
 function uv_close(array $tk, int $i): int
 {
@@ -71,7 +77,9 @@ function uv_scope(array $tk, int $from, int $to, array $defined, array &$issues,
                 $uclose = uv_close($tk, $k + 1);
                 for ($u = $k + 1; $u < $uclose; $u++) if ($tk[$u][0] === T_VARIABLE) {
                     $params[] = $tk[$u][1];
-                    $reads[$tk[$u][1]] ??= $tk[$u][2]; // captured from this scope
+                    // A by-reference capture creates the variable here; a by-value capture reads it.
+                    if (uv_amp($tk[$u - 1])) $defined[$tk[$u][1]] = true;
+                    else $reads[$tk[$u][1]] ??= $tk[$u][2];
                 }
                 $k = $uclose + 1;
             }
@@ -119,7 +127,7 @@ function uv_scope(array $tk, int $from, int $to, array $defined, array &$issues,
         // Assignment, including through array offsets: $a = ..., $a[...] = ..., $a[] = ...
         $k = $i + 1;
         while (($tk[$k][0] ?? null) === '[') $k = uv_close($tk, $k) + 1;
-        if (in_array($tk[$k][0] ?? null, UV_ASSIGN, true) || $prev[0] === '&') { $defined[$t[1]] = true; continue; }
+        if (in_array($tk[$k][0] ?? null, UV_ASSIGN, true) || uv_amp($prev)) { $defined[$t[1]] = true; continue; }
         // A call argument may be filled by reference (preg_match's matches, exec's output).
         if (in_array($prev[0], ['(', ','], true) && in_array($tk[$i + 1][0] ?? null, [')', ','], true)) {
             $j = $i - 1; $depth = 0;
